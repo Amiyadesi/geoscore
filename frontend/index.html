@@ -380,8 +380,7 @@
       background: #151a21 !important;
     }
 
-    .cat-tab.active,
-    .hiw-tab.active {
+    .cat-tab.active {
       background: var(--accent-blue) !important;
       color: #fffdf8 !important;
     }
@@ -396,6 +395,45 @@
       border-radius: 6px !important;
       background: linear-gradient(135deg, #0b1016, #18202b) !important;
       border: 1px solid rgba(111,220,255,0.2);
+    }
+
+    /* Keep the native dialog's focus and dismissal behavior with a full-screen overlay. */
+    dialog:not([open]) { display: none; }
+    dialog[open] {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop { background: transparent; }
+    body:has(dialog[open]) { overflow: hidden; }
+    #vertical-modal > div {
+      max-width: calc(100% - 2rem);
+      max-height: calc(100% - 2rem);
+      overflow: auto;
+    }
+    #vertical-modal :focus-visible, #hiw-modal :focus-visible, #footer-portfolio:focus-visible {
+      outline-color: #155e75;
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: 3px;
+    }
+    #hiw-close, #hiw-title + p { color: #475569; }
+    #vm-vertical:focus-visible { box-shadow: none; }
+    #vm-submit { background: #b45309; }
+    #vm-submit:hover { background: #92400e; }
+    #vm-msg { color: #9a3412; }
+    #footer-portfolio {
+      align-self: flex-start;
+      padding-block: 4px;
+      margin-block: -4px;
+      color: #155e75;
+      text-underline-offset: 3px;
     }
 
     footer {
@@ -486,11 +524,11 @@
 <!-- ══════════════════════════════════════════════════════════════════
      SITE ARCHETYPE CORRECTION MODAL
 ═══════════════════════════════════════════════════════════════════ -->
-<div id="vertical-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+<dialog id="vertical-modal" aria-labelledby="vm-title" aria-describedby="vm-detected-label" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
   <div class="bg-white rounded-xl p-6 w-80 shadow-2xl">
     <h3 id="vm-title" data-i18n="modal.type.title" class="font-semibold text-slate-800 mb-3">Correct site type</h3>
     <p id="vm-detected-label" class="text-sm text-slate-500 mb-4"><span data-i18n="modal.type.detected">Detected as:</span> <strong id="vm-current" class="text-slate-700"></strong></p>
-    <select id="vm-vertical" class="w-full border border-slate-200 rounded-lg p-2 text-sm mb-4 focus:outline-hidden focus:ring-2 focus:ring-blue-400">
+    <select id="vm-vertical" autofocus aria-labelledby="vm-title" aria-describedby="vm-msg" class="w-full border border-slate-200 rounded-lg p-2 text-sm mb-4 focus:outline-hidden focus:ring-2 focus:ring-blue-400">
       <option id="vm-placeholder" data-i18n="modal.type.placeholder" value="">Select the correct site type…</option>
       <option value="personal_blog">Personal blog</option>
       <option value="editorial">Editorial</option>
@@ -506,18 +544,18 @@
       <option value="other">Other</option>
       <option value="unknown">Unknown</option>
     </select>
-    <p id="vm-msg" class="text-xs mb-3 hidden"></p>
+    <p id="vm-msg" role="alert" class="text-xs mb-3 hidden"></p>
     <div class="flex gap-2">
       <button id="vm-submit" data-i18n="modal.type.apply" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white rounded-lg py-2 text-sm font-medium transition-colors">Apply and re-audit</button>
       <button id="vm-cancel" data-i18n="modal.cancel" class="flex-1 border border-slate-200 hover:bg-slate-50 rounded-lg py-2 text-sm transition-colors">Cancel</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- ══════════════════════════════════════════════════════════════════
      HOW IT WORKS MODAL
 ═══════════════════════════════════════════════════════════════════ -->
-<div id="hiw-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="hiw-title">
+<dialog id="hiw-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs overflow-y-auto" aria-labelledby="hiw-title">
   <div class="min-h-full flex items-start justify-center p-4 py-8">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl">
       <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100">
@@ -525,31 +563,31 @@
           <h2 id="hiw-title" data-i18n="modal.how.title" class="text-base font-bold text-slate-900">How GeoScore works</h2>
           <p data-i18n="modal.how.subtitle" class="text-xs text-slate-400 mt-0.5">A bounded, evidence-first pipeline</p>
         </div>
-        <button id="hiw-close" class="text-slate-400 hover:text-slate-700 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors text-lg" data-i18n-aria-label="modal.cancel" aria-label="Cancel">&times;</button>
+        <button id="hiw-close" autofocus class="text-slate-400 hover:text-slate-700 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors text-lg" data-i18n-aria-label="modal.close" aria-label="Close"><span aria-hidden="true">&times;</span></button>
       </div>
-      <div class="flex gap-1.5 flex-wrap px-6 pt-5 pb-1">
-        <button data-i18n="modal.how.pipeline" class="hiw-tab active text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" data-tab="pipeline">Pipeline</button>
-        <button data-i18n="modal.how.sources" class="hiw-tab text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" data-tab="sources">Evidence sources</button>
-        <button data-i18n="modal.how.scoring" class="hiw-tab text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" data-tab="scoring">Scoring</button>
-        <button data-i18n="modal.how.privacy" class="hiw-tab text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" data-tab="privacy">Privacy</button>
+      <div role="tablist" aria-labelledby="hiw-title" class="flex gap-1.5 flex-wrap px-6 pt-5 pb-1">
+        <button data-i18n="modal.how.pipeline" class="hiw-tab active text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" data-tab="pipeline" id="hiw-pipeline" role="tab" aria-controls="tab-pipeline" aria-selected="true" tabindex="0">Pipeline</button>
+        <button data-i18n="modal.how.sources" class="hiw-tab text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" data-tab="sources" id="hiw-sources" role="tab" aria-controls="tab-sources" aria-selected="false" tabindex="-1">Evidence sources</button>
+        <button data-i18n="modal.how.scoring" class="hiw-tab text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" data-tab="scoring" id="hiw-scoring" role="tab" aria-controls="tab-scoring" aria-selected="false" tabindex="-1">Scoring</button>
+        <button data-i18n="modal.how.privacy" class="hiw-tab text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" data-tab="privacy" id="hiw-privacy" role="tab" aria-controls="tab-privacy" aria-selected="false" tabindex="-1">Privacy</button>
       </div>
       <div class="px-6 pb-6 pt-4 text-sm text-slate-700">
-        <div id="tab-pipeline" class="hiw-panel active">
+        <div id="tab-pipeline" role="tabpanel" tabindex="0" aria-labelledby="hiw-pipeline" class="hiw-panel active">
           <p data-i18n="modal.how.pipeline.body" class="leading-relaxed">Validate the public target, sample at most five pages, build one site profile, run factual checks, calculate coverage/confidence, then stream evidence-backed actions.</p>
         </div>
-        <div id="tab-sources" class="hiw-panel">
+        <div id="tab-sources" role="tabpanel" tabindex="0" aria-labelledby="hiw-sources" class="hiw-panel">
           <p data-i18n="modal.how.sources.body" class="leading-relaxed">HTML, HTTP, DNS and structured data are primary. Optional public providers add provenance-rich evidence and may fail without reducing the score.</p>
         </div>
-        <div id="tab-scoring" class="hiw-panel">
+        <div id="tab-scoring" role="tabpanel" tabindex="0" aria-labelledby="hiw-scoring" class="hiw-panel">
           <p data-i18n="modal.how.scoring.body" class="leading-relaxed">Pass weight is divided by known applicable pass + fail weight. Critical, major and minor failures cap high scores; incomplete coverage/confidence can add lower caps. Predicted output has zero weight.</p>
         </div>
-        <div id="tab-privacy" class="hiw-panel">
+        <div id="tab-privacy" role="tabpanel" tabindex="0" aria-labelledby="hiw-privacy" class="hiw-panel">
           <p data-i18n="modal.how.privacy.body" class="leading-relaxed">No account is required. Only public targets should be submitted. Cached results reduce duplicate work and do not consume fresh-audit quota.</p>
         </div>
       </div>
     </div>
   </div>
-</div>
+</dialog>
 <!-- ══════════════════════════════════════════════════════════════════
      NAV
 ═══════════════════════════════════════════════════════════════════ -->
@@ -582,7 +620,7 @@
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 016.5 3H11v16H6.5A2.5 2.5 0 004 21.5v-16zm16 0A2.5 2.5 0 0017.5 3H13v16h4.5a2.5 2.5 0 012.5 2.5v-16z"/></svg>
         <span class="hidden md:inline" data-i18n="nav.docs">Docs</span>
       </a>
-      <button id="hiw-open-btn"
+      <button id="hiw-open-btn" aria-haspopup="dialog" aria-controls="hiw-modal"
         class="hidden sm:flex text-xs text-slate-500 hover:text-blue-600 transition-colors items-center gap-1.5 font-medium px-2.5 py-1.5 rounded-lg hover:bg-blue-50">
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4m0-4h.01"/></svg>
         <span data-i18n="nav.how">How it works</span>
@@ -1039,6 +1077,8 @@
         <p class="text-xs text-slate-400 max-w-xs leading-relaxed">
           <span data-i18n="footer.tagline">Evidence-first SEO and GEO audits for public websites.</span>
         </p>
+        <a id="footer-portfolio" href="https://sayori.org/en/resume/" target="_blank" rel="noopener"
+          class="text-xs underline" data-i18n="footer.portfolio">More work by Amiya_desi</a>
         <div class="flex items-center gap-3 flex-wrap">
           <span class="text-xs text-slate-400 flex items-center gap-1">
             <svg class="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
@@ -1058,7 +1098,7 @@
       <!-- Right: links + GitHub -->
       <div class="flex flex-col gap-4 sm:items-end">
         <div class="flex items-center gap-4">
-          <button id="footer-hiw-btn"
+          <button id="footer-hiw-btn" aria-haspopup="dialog" aria-controls="hiw-modal"
             class="text-xs text-slate-500 hover:text-blue-600 transition-colors font-medium">
             <span data-i18n="nav.how">How it works</span>
           </button>
@@ -1082,7 +1122,7 @@
 
         <p class="text-[11px] text-slate-400">
           <span data-i18n="footer.built">Built on Cloudflare's free tier · MIT license ·</span>
-          <button id="footer-privacy-btn" data-i18n="footer.privacy" class="underline hover:text-slate-600 transition-colors">Privacy</button>
+          <button id="footer-privacy-btn" aria-haspopup="dialog" aria-controls="hiw-modal" data-i18n="footer.privacy" class="underline hover:text-slate-600 transition-colors">Privacy</button>
         </p>
       </div>
 

@@ -1388,7 +1388,7 @@ ${developerPrompt.replace(/\`\`\`/g, "'''")}
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h2 class="text-sm font-bold text-slate-900">${escapeHtml(t.profile)}</h2>
-            ${context ? `<span class="text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 rounded-sm px-2 py-0.5">${escapeHtml(archetypeLabel(context.archetype, lang))}</span><button type="button" data-action="correct-archetype" data-domain="${escapeHtml(data?.domain ?? '')}" data-archetype="${escapeHtml(context.archetype)}" class="text-[10px] text-slate-400 hover:text-orange-600 underline underline-offset-2 print:hidden">${escapeHtml(t.correctType)}</button>` : ''}
+            ${context ? `<span class="text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 rounded-sm px-2 py-0.5">${escapeHtml(archetypeLabel(context.archetype, lang))}</span><button type="button" data-action="correct-archetype" aria-haspopup="dialog" aria-controls="vertical-modal" data-domain="${escapeHtml(data?.domain ?? '')}" data-archetype="${escapeHtml(context.archetype)}" class="text-[10px] text-slate-400 hover:text-orange-600 underline underline-offset-2 print:hidden">${escapeHtml(t.correctType)}</button>` : ''}
             ${confidence ? `<span class="text-xs text-slate-500">${escapeHtml(t.confidence)} ${escapeHtml(confidence)}</span>` : ''}
             ${coverage ? `<span class="text-xs text-slate-500">${escapeHtml(t.coverage)} ${escapeHtml(coverage)}</span>` : ''}
           </div>

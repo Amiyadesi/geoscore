@@ -192,6 +192,10 @@ test('homepage follows browser language and fits the viewport', async ({ page },
   await expect(page.locator('h1')).toHaveText(copy.title);
   await expect(page.locator('#hero-description')).toContainText(copy.rankingLimit);
   await expect(page.locator('#audit-btn')).toContainText(copy.audit);
+  const portfolio = page.locator('#footer-portfolio');
+  const prefix = { en: 'en/', zh: '', hant: 'zh-hant/' }[language];
+  await expect(portfolio).toHaveAttribute('href', `https://sayori.org/${prefix}resume/`);
+  await expect(portfolio).toHaveText(language === 'en' ? 'More work by Amiya_desi' : 'Amiya_desi 的其他作品');
   await expect(page.locator('#ui-language-select option')).toHaveText(['简体中文', '繁體中文', 'English']);
   await expect(page.locator('#custom-api-panel > summary')).toContainText(copy.customApi);
   await expect(page.locator('#custom-api-panel')).not.toHaveAttribute('open', '');
@@ -205,6 +209,91 @@ test('homepage follows browser language and fits the viewport', async ({ page },
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   expect(converterRequests).toHaveLength(language === 'hant' ? 1 : 0);
   expect(runtimeErrors).toEqual([]);
+});
+
+test('help and privacy keep keyboard focus, select the requested tab and restore the trigger', async ({ page }, testInfo) => {
+  const language = languageForProject(testInfo.project.name);
+  await mockApi(page, UI_COPY[language].lang);
+  await gotoWhenLocaleReady(page, '/');
+  const privacy = page.locator('#footer-privacy-btn');
+  const help = page.locator('#footer-hiw-btn');
+  const close = page.locator('#hiw-close');
+  const modal = page.locator('#hiw-modal');
+  await privacy.focus();
+  await page.keyboard.press('Enter');
+  await expect(close).toBeFocused();
+  await expect(modal).toHaveAccessibleName(await page.locator('#hiw-title').innerText());
+  await expect(modal.getByRole('tabpanel')).toHaveAccessibleName(await page.locator('#hiw-privacy').innerText());
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#tab-privacy')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#hiw-privacy')).toBeFocused();
+  for (const [key, name] of [['ArrowRight', 'pipeline'], ['ArrowLeft', 'privacy'], ['Home', 'pipeline'], ['End', 'privacy']]) {
+    await page.keyboard.press(key);
+    await expect(modal.getByRole('tab', { selected: true })).toHaveAttribute('id', `hiw-${name}`);
+    await expect(page.locator(`#hiw-${name}`)).toBeFocused();
+    await expect(page.locator(`#tab-${name}`)).toBeVisible();
+  }
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(privacy).toBeFocused();
+  await help.click();
+  await expect(page.locator('#tab-pipeline')).toBeVisible();
+  await page.mouse.click(4, 4);
+  await expect(help).toBeFocused();
+  await help.click();
+  await close.click();
+  await expect(help).toBeFocused();
+  await page.locator('#ui-language-select').focus();
+  await page.keyboard.press('/');
+  await expect(page.locator('#ui-language-select')).toBeFocused();
+  await help.focus();
+  await page.keyboard.press('Control+/');
+  await expect(help).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(page.locator('#search-input')).toBeFocused();
+});
+
+test('site type dialog wraps focus and closes without re-auditing', async ({ page }, testInfo) => {
+  const language = languageForProject(testInfo.project.name);
+  await mockApi(page, UI_COPY[language].lang);
+  await gotoWhenLocaleReady(page, '/?share=example.com');
+  const trigger = page.locator('[data-action="correct-archetype"]').first();
+  const modal = page.locator('#vertical-modal');
+  const select = modal.getByRole('combobox');
+  const cancel = page.locator('#vm-cancel');
+  const audits = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/api/audit/')) audits.push(request.url());
+  });
+  await trigger.click();
+  await expect(modal).toHaveAccessibleName(await page.locator('#vm-title').innerText());
+  await expect(select).toHaveAccessibleName(await page.locator('#vm-title').innerText());
+  await expect(select).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(select).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(select).toBeFocused();
+  await page.locator('#vm-submit').click();
+  await expect(select).toBeFocused();
+  await expect(modal.getByRole('alert')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(modal.getByRole('alert')).toBeHidden();
+  await cancel.click();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.mouse.click(4, 4);
+  await expect(trigger).toBeFocused();
+  expect(audits).toEqual([]);
 });
 
 test('docs follow browser language and fit the viewport', async ({ page }, testInfo) => {

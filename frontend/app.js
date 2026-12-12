@@ -63,6 +63,9 @@ const browserFingerprintPromise = createBrowserFingerprint();
 function applyUiLanguage() {
   I18N?.apply?.(document, UI_LOCALE);
   I18N?.bindUiLanguageSelect?.(document);
+  const portfolio = document.getElementById('footer-portfolio');
+  const prefix = UI_LOCALE === 'zh-Hans' ? '' : UI_LOCALE === 'zh-Hant' ? 'zh-hant/' : 'en/';
+  if (portfolio) portfolio.href = `https://sayori.org/${prefix}resume/`;
 }
 
 function uiText(key, vars) {
@@ -78,32 +81,84 @@ applyUiLanguage();
 document.title = uiText('app.documentTitle');
 window.addEventListener('geoscore:ui-language-change', () => window.location.reload());
 
-// ── "How it works?" modal ─────────────────────────────────────────────────
-const hiwModal  = document.getElementById('hiw-modal');
-const hiwClose  = document.getElementById('hiw-close');
-
-if (hiwClose) hiwClose.addEventListener('click', () => hiwModal?.classList.add('hidden'));
-if (hiwModal) {
-  hiwModal.addEventListener('click', (e) => { if (e.target === hiwModal) hiwModal.classList.add('hidden'); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hiwModal.classList.add('hidden'); });
+// Native dialogs make the background inert and restore focus on close (including Escape).
+function showDialog(dialog, trigger) {
+  if (!dialog || dialog.open) return;
+  // Pointer activation does not focus a button in every browser.
+  trigger?.focus({ preventScroll: true });
+  dialog.showModal();
 }
 
-// Global keyboard shortcut: '/' focuses search input (like GitHub/YouTube)
-document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
-    e.preventDefault();
-    const si = document.getElementById('search-input');
-    if (si) { si.focus(); si.select(); si.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  }
+// Wrap at the ends instead of tabbing into the browser chrome.
+document.querySelectorAll('#hiw-modal, #vertical-modal').forEach(dialog => {
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const stops = dialog.querySelectorAll('button:enabled:not([tabindex="-1"]), select:enabled, .hiw-panel.active');
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
 });
 
-document.querySelectorAll('.hiw-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.hiw-tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.hiw-panel').forEach(p => p.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById(`tab-${tab.dataset.tab}`)?.classList.add('active');
+const hiwModal = document.getElementById('hiw-modal');
+const hiwTabs = Array.from(document.querySelectorAll('.hiw-tab'));
+
+function selectHowTab(name) {
+  for (const tab of hiwTabs) {
+    const active = tab.dataset.tab === name;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls'))?.classList.toggle('active', active);
+  }
+}
+
+hiwTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectHowTab(tab.dataset.tab));
+  tab.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+    const count = hiwTabs.length;
+    let next;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index + count - 1) % count; break;
+      case 'ArrowRight': next = (index + 1) % count; break;
+      case 'Home': next = 0; break;
+      case 'End': next = count - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectHowTab(hiwTabs[next].dataset.tab);
+    hiwTabs[next].focus();
   });
+});
+
+for (const id of ['hiw-open-btn', 'footer-hiw-btn', 'footer-privacy-btn']) {
+  document.getElementById(id)?.addEventListener('click', (event) => {
+    selectHowTab(id === 'footer-privacy-btn' ? 'privacy' : 'pipeline');
+    showDialog(hiwModal, event.currentTarget);
+  });
+}
+document.getElementById('hiw-close')?.addEventListener('click', () => hiwModal.close());
+hiwModal?.addEventListener('click', (event) => {
+  if (event.target === hiwModal || event.target === hiwModal.firstElementChild) hiwModal.close();
+});
+
+// Keep the search shortcut out of dialogs, editors and browser shortcuts.
+document.addEventListener('keydown', (event) => {
+  if (event.key !== '/' || event.defaultPrevented || event.isComposing ||
+      event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
+  const target = event.target;
+  if (target.isContentEditable || target.closest?.('input, textarea, select, [role="textbox"]')) return;
+  const input = document.getElementById('search-input');
+  if (!input) return;
+  event.preventDefault();
+  input.focus({ preventScroll: true });
+  input.select();
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  input.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'center' });
 });
 
 // ── URL parameter auto-start (?d=stripe.com or ?domain=stripe.com) ────────
@@ -693,7 +748,7 @@ document.addEventListener('click', (e) => {
 
   const archetypeCorrection = e.target.closest('[data-action="correct-archetype"]');
   if (archetypeCorrection) {
-    openArchetypeCorrection(archetypeCorrection.dataset.domain, archetypeCorrection.dataset.archetype);
+    openArchetypeCorrection(archetypeCorrection);
     return;
   }
 
@@ -5047,8 +5102,8 @@ function renderEeatBar(label, letter, score, tooltip) {
 
 let _vmDomain = '';
 
-function openArchetypeCorrection(domain, currentArchetype) {
-  _vmDomain = domain;
+function openArchetypeCorrection(trigger) {
+  _vmDomain = trigger.dataset.domain;
 
   const modal = document.getElementById('vertical-modal');
   const currentEl = document.getElementById('vm-current');
@@ -5056,15 +5111,14 @@ function openArchetypeCorrection(domain, currentArchetype) {
   const msg = document.getElementById('vm-msg');
   if (!modal || !currentEl || !select) return;
 
-  currentEl.textContent = currentArchetype || 'unknown';
+  currentEl.textContent = trigger.dataset.archetype || 'unknown';
   select.value = '';
   if (msg) { msg.textContent = ''; msg.classList.add('hidden'); }
-  modal.classList.remove('hidden');
+  showDialog(modal, trigger);
 }
 
 function closeVerticalModal() {
-  const modal = document.getElementById('vertical-modal');
-  if (modal) modal.classList.add('hidden');
+  document.getElementById('vertical-modal')?.close();
 }
 
 async function submitArchetypeCorrection() {
@@ -5074,6 +5128,7 @@ async function submitArchetypeCorrection() {
   const archetypeHint = select ? select.value : '';
 
   if (!archetypeHint) {
+    select?.focus();
     if (msg) { msg.textContent = UI_LANGUAGE === 'zh' ? '请选择站点类型。' : 'Please select a site type.'; msg.className = 'text-xs mb-3 text-orange-600'; msg.classList.remove('hidden'); }
     return;
   }
@@ -5097,15 +5152,6 @@ document.getElementById('vertical-modal')?.addEventListener('click', (e) => {
 // ── Wire static HTML buttons that previously used inline onclick attributes ──
 // (inline onclick is blocked by Content-Security-Policy; event listeners are not)
 (function wireStaticButtons() {
-  const hiw = document.getElementById('hiw-modal');
-  const openHiw = () => hiw?.classList.remove('hidden');
-
-  document.getElementById('hiw-open-btn')?.addEventListener('click', openHiw);
-  document.getElementById('footer-hiw-btn')?.addEventListener('click', openHiw);
-  document.getElementById('footer-privacy-btn')?.addEventListener('click', () => {
-    openHiw();
-    document.querySelector('.hiw-tab[data-tab="privacy"]')?.click();
-  });
   document.getElementById('vm-submit')?.addEventListener('click', submitArchetypeCorrection);
   document.getElementById('vm-cancel')?.addEventListener('click', closeVerticalModal);
 })();
