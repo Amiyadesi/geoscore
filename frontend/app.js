@@ -622,6 +622,7 @@ auditRunner = window.GeoScoreAuditRunner.create({
   },
   onFailure: ({ code, request }) => {
     stopAuditTimer();
+    setAuditHairclipState('idle');
     if (customApiController.discard(request?.customApiRunId)) {
       customApiController.setStatus(uiText('customApi.error.audit'), true);
     }
@@ -1414,11 +1415,17 @@ function applyActiveCatFilter(el) {
   }
 }
 
+function setAuditHairclipState(state) {
+  const clip = document.getElementById('audit-hairclip-status');
+  if (clip) clip.dataset.state = state;
+}
+
 function spinnerCard(domain) {
   // Populate the new header elements
   const nameEl = document.getElementById('domain-name');
   const dateEl = document.getElementById('audit-date');
   const faviconEl = document.getElementById('domain-favicon');
+  setAuditHairclipState('loading');
   if (nameEl) nameEl.textContent = domain;
   if (dateEl) dateEl.textContent = UI_LANGUAGE === 'zh'
     ? '正在审查公开页面…'
@@ -1996,6 +2003,7 @@ function renderFullAudit(data) {
     }
   }
   if (dateEl) dateEl.textContent = dateLabel;
+  setAuditHairclipState('complete');
   if (faviconEl && !faviconEl.querySelector('img')) {
     faviconEl.innerHTML = `<img src="https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(data.domain)}" alt="" class="w-6 h-6" onerror="this.style.display='none'">`;
   }

@@ -94,6 +94,11 @@ th, td { border-bottom: 1px solid #dce3ec; padding: .7rem .55rem; text-align: le
 th { color: #253147; background: #eef2f7; }
 td { color: #566173; }
 
+.docs-footer { margin-top: 2rem; padding-top: 1.2rem; display: flex; align-items: center; }
+.amiya-sig { display: inline-flex; align-items: center; gap: .45rem; color: #5d6878; font-size: .8rem; font-weight: 600; text-decoration: none; }
+.amiya-sig:hover { color: #172033; }
+.amiya-sig img { display: block; width: 16px; height: 16px; flex: none; }
+
 @media (max-width: 1050px) {
   .docs-shell { grid-template-columns: minmax(180px, 220px) minmax(0, 1fr); }
   .page-toc { display: none; }

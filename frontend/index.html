@@ -202,7 +202,7 @@
     /* ── Inline pulse dot in progress status ──────────────────────────────── */
     .module-checking { display: flex; align-items: center; gap: 0; }
 
-    /* ── Sayori desk theme ──────────────────────────────────────────────── */
+    /* ── Amiya desk theme ───────────────────────────────────────────────── */
     :root {
       --desk: #a8d4e6;
       --desk-mid: #9ccadd;
@@ -287,20 +287,6 @@
       box-shadow: 0 22px 48px rgba(40,50,60,0.18), inset 0 1px 0 rgba(255,255,255,0.8);
       transform: rotate(-0.25deg);
       animation: none !important;
-      padding-right: min(33vw, 21rem) !important;
-    }
-
-    .hero-sheet::after {
-      content: "";
-      position: absolute;
-      right: clamp(0.75rem, 4vw, 3rem);
-      bottom: -1.2rem;
-      width: min(28vw, 18rem);
-      aspect-ratio: 1 / 1.25;
-      background: url("https://sayori.org/assets/generated/sayori-lineart.webp") bottom right / contain no-repeat;
-      opacity: 0.9;
-      filter: drop-shadow(0 18px 20px rgba(40,50,60,0.16));
-      pointer-events: none;
     }
 
     .hero-sheet > * {
@@ -403,17 +389,55 @@
       border-top: 1px dashed rgba(42,42,42,0.18) !important;
     }
 
+    /* ── Amiya subtle details on score card (mint tape + hairclip status) ── */
+    #score-header {
+      position: relative;
+    }
+    .amiya-score-tape {
+      position: absolute;
+      top: 9px;
+      right: -18px;
+      width: 68px;
+      height: 15px;
+      background: rgba(155, 232, 212, 0.78);
+      border-top: 1px dashed rgba(55, 41, 61, 0.18);
+      border-bottom: 1px dashed rgba(55, 41, 61, 0.18);
+      transform: rotate(32deg);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .amiya-geo-clip {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .amiya-geo-clip svg {
+      width: 22px;
+      height: 15px;
+      display: block;
+    }
+    .amiya-geo-clip .amiya-clip-spin,
+    .amiya-geo-clip .amiya-clip-heart {
+      display: none;
+    }
+    .amiya-geo-clip[data-state="loading"] .amiya-clip-spin {
+      display: block;
+      transform-origin: 15px 12.5px;
+      animation: spin 0.9s linear infinite;
+    }
+    .amiya-geo-clip[data-state="complete"] .amiya-clip-heart {
+      display: block;
+    }
+
     @media (max-width: 768px) {
       .hero-sheet {
-        padding-right: 2rem !important;
         transform: none;
       }
+    }
 
-      .hero-sheet::after {
-        width: 9rem;
-        right: 0.25rem;
-        bottom: -2.2rem;
-        opacity: 0.24;
+    @media (prefers-reduced-motion: reduce) {
+      .amiya-geo-clip[data-state="loading"] .amiya-clip-spin {
+        animation: none;
       }
     }
 
@@ -741,6 +765,7 @@
 
     <!-- Score Header Card ────────────────────────────────────────── -->
     <div id="score-header" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden print:shadow-none">
+      <span class="amiya-score-tape print:hidden" aria-hidden="true"></span>
       <!-- Top bar: domain + actions -->
       <div class="flex flex-col items-stretch gap-3 px-5 py-4 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
         <div id="business-card" class="flex w-full min-w-0 items-center gap-3 sm:w-auto">
@@ -749,7 +774,22 @@
           </div>
           <div class="min-w-0">
             <div class="font-bold text-slate-900 text-base truncate" id="domain-name">—</div>
-            <div class="text-xs text-slate-400" id="audit-date">Auditing…</div>
+            <div class="flex items-center gap-1.5">
+              <span id="audit-hairclip-status" class="amiya-geo-clip print:hidden" data-state="idle" aria-hidden="true">
+                <svg viewBox="0 0 30 20" fill="none">
+                  <rect x="1" y="1" width="28" height="18" rx="3" fill="#1B1231" stroke="#37293D" stroke-width="1.3"/>
+                  <path d="M1.65 4A2.35 2.35 0 0 1 4 1.65h22A2.35 2.35 0 0 1 28.35 4v2.3H1.65z" fill="#93F2DC"/>
+                  <circle cx="22.5" cy="4" r="1" fill="#1B1231"/>
+                  <circle cx="25.4" cy="4" r="1" fill="#1B1231"/>
+                  <g class="amiya-clip-spin">
+                    <circle cx="15" cy="12.5" r="3.4" stroke="rgba(147,242,220,0.3)" stroke-width="1.5"/>
+                    <path d="M15 9.1a3.4 3.4 0 0 1 3.4 3.4" stroke="#93F2DC" stroke-width="1.5" stroke-linecap="round"/>
+                  </g>
+                  <path class="amiya-clip-heart" d="M15 15.8s-3.9-2.4-3.9-4.9a2.15 2.15 0 0 1 3.9-1.25 2.15 2.15 0 0 1 3.9 1.25c0 2.5-3.9 4.9-3.9 4.9z" fill="#FF94C2"/>
+                </svg>
+              </span>
+              <div class="text-xs text-slate-400" id="audit-date">Auditing…</div>
+            </div>
           </div>
         </div>
         <div class="flex w-full flex-wrap items-center gap-2 print:hidden sm:w-auto sm:shrink-0">
@@ -1080,9 +1120,14 @@
           <svg class="w-3 h-3 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
         </a>
 
-        <p class="text-[11px] text-slate-400">
+        <p class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1 sm:justify-end">
           <span data-i18n="footer.built">Built on Cloudflare's free tier · MIT license ·</span>
           <button id="footer-privacy-btn" data-i18n="footer.privacy" class="underline hover:text-slate-600 transition-colors">Privacy</button>
+          <span aria-hidden="true">·</span>
+          <a id="amiya-signature" href="https://sayori.org/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-slate-500 hover:text-slate-900 transition-colors font-medium">
+            <img src="/assets/amiya/hairclip-mark.svg" alt="" width="16" height="16" loading="lazy" decoding="async" class="w-4 h-4 shrink-0">
+            <span data-i18n="footer.madeBy">made by Amiya_desi</span>
+          </a>
         </p>
       </div>
 
