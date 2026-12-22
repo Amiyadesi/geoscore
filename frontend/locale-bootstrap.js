@@ -45,11 +45,21 @@
     global.document.cookie = `${AUTO_COOKIE}=${encodeURIComponent(value)}; Domain=.sayori.org; Path=/; SameSite=Lax; Secure`;
   }
 
+  // The page ships in English. For other languages the home page keeps its text hidden
+  // until i18n.js has translated it, so visitors never see it swap. Never for long.
+  function holdText(selected) {
+    const { dataset } = global.document.documentElement;
+    if (selected === 'en' || global.GeoScoreI18n) { delete dataset.i18nWait; return; }
+    dataset.i18nWait = '';
+    global.setTimeout?.(() => { delete dataset.i18nWait; }, 2500);
+  }
+
   function finish(value) {
     const selected = locale(value);
     global.SAYORI_INITIAL_LOCALE = selected;
     global.document.documentElement.lang = selected === 'zh-Hans' ? 'zh-CN' : selected === 'zh-Hant' ? 'zh-Hant' : 'en';
     delete global.document.documentElement.dataset.localePending;
+    holdText(selected);
     return selected;
   }
 

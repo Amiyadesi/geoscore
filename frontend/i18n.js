@@ -1107,4 +1107,11 @@
     toTraditional,
     toTraditionalMarkdown,
   };
+
+  // Translate a page whose text locale-bootstrap.js is holding back, then show it.
+  const pageState = global.document?.documentElement?.dataset;
+  if (pageState && 'i18nWait' in pageState) {
+    apply(global.document, uiLocale);
+    delete pageState.i18nWait;
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
