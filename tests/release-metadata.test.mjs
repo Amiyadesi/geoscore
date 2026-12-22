@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('standalone release metadata is public MIT with upstream attribution', () => {
+test('standalone release metadata is public MITNC-1.0 with upstream attribution', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const license = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8');
   const notices = fs.readFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8');
@@ -15,9 +15,9 @@ test('standalone release metadata is public MIT with upstream attribution', () =
 
   assert.equal(pkg.version, '2.4.8');
   assert.equal(pkg.private, false);
-  assert.equal(pkg.license, 'MIT');
+  assert.equal(pkg.license, 'SEE LICENSE IN LICENSE');
   assert.equal(pkg.repository?.url, 'git+https://github.com/Amiyadesi/geoscore.git');
-  assert.match(license, /^MIT License/m);
+  assert.match(license, /^MIT \+ NO CLAUDE License \(MITNC-1\.0\)/m);
   assert.match(notices, /sprawf\/geoscore/);
   assert.match(readme, /License and attribution/);
   assert.match(deployWorkflow, /GEOSCORE_MONITOR_TOKEN_PEPPER:\s*\$\{\{ secrets\.GEOSCORE_MONITOR_TOKEN_PEPPER \}\}/);
