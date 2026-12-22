@@ -350,7 +350,13 @@ function tickProgress() {
 }
 // ── Semantic Search (Transformers.js v3 + WebGPU) ─────────────────────────
 semanticSearchController = window.GeoScoreSemanticSearch.create({ apiBase: API, uiText });
-void semanticSearchController.init();
+// The model and its runtime are large, so fetch them only once someone goes to search.
+document.getElementById('search-input')?.addEventListener('focus', () => {
+  if (!navigator.connection?.saveData) void semanticSearchController.init();
+}, { once: true });
+
+// ── Heading fonts ──────────────────────────────────────────────────────────
+for (const sheet of document.querySelectorAll('link[data-heading-font]')) sheet.media = 'all';
 
 // ── Scroll-to-top ──────────────────────────────────────────────────────────
 {

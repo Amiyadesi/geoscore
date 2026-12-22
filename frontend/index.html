@@ -21,12 +21,11 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><path d='M8 22 L13 14 L18 18 L23 10' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='23' cy='10' r='2.5' fill='%2334d399'/></svg>">
   <link rel="stylesheet" href="tailwind.css">
   <link rel="stylesheet" href="print.css" media="print">
+  <!-- Handwritten heading fonts. media="print" keeps them from blocking the first paint; app.js switches them on. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.2.7/latin-700.css" media="print" data-heading-font>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-web@1.521.0/lxgwwenkaigbscreen/result.css" media="print" data-heading-font>
   <script src="locale-bootstrap.js?v=20261013"></script>
   <style>
-    @import url('https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-web@1.521.0/lxgwwenkaigbscreen/result.css');
-    @import url('https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.2.7/latin-400.css');
-    @import url('https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.2.7/latin-700.css');
-
     /* ── Animations ─────────────────────────────────────────────── */
     .spinner { animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -217,7 +216,8 @@
       --pink-deep: #ff8aa3;
       --accent-blue: #6ba9c4;
       --terminal-bg: #0b1016;
-      --surface-font: 'Comic Neue', 'LXGW WenKai GB Screen', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', system-ui, sans-serif;
+      --surface-font: system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+      --heading-font: 'Comic Neue', 'LXGW WenKai GB Screen', var(--surface-font);
     }
 
     html {
@@ -234,6 +234,11 @@
         repeating-linear-gradient(90deg, transparent 0 3px, rgba(42,42,42,0.025) 3px 4px),
         linear-gradient(160deg, #b4dced 0%, #92c4d8 56%, #a8d4e6 100%) !important;
       background-attachment: fixed;
+    }
+
+    /* Only the page title: each extra heading pulls in more 65 KB font slices. */
+    .hero-sheet h1 {
+      font-family: var(--heading-font);
     }
 
     body::before {
@@ -255,18 +260,19 @@
       backdrop-filter: blur(12px);
     }
 
-    nav svg rect,
-    footer svg rect {
+    /* Only the logo: the other icons are line icons that take their text colour. */
+    nav svg[viewBox="0 0 32 32"] rect,
+    footer svg[viewBox="0 0 32 32"] rect {
       fill: var(--accent-blue);
     }
 
-    nav svg path,
-    footer svg path {
+    nav svg[viewBox="0 0 32 32"] path,
+    footer svg[viewBox="0 0 32 32"] path {
       stroke: #fffdf8;
     }
 
-    nav svg circle,
-    footer svg circle {
+    nav svg[viewBox="0 0 32 32"] circle,
+    footer svg[viewBox="0 0 32 32"] circle {
       fill: var(--pink-deep);
     }
 
@@ -275,13 +281,15 @@
     }
 
     .hero-sheet {
+      --margin-line: 58px;
+      padding-left: calc(var(--margin-line) + 26px) !important;
       position: relative;
       overflow: hidden;
       text-align: left !important;
       border-radius: 6px !important;
       border: 1px solid rgba(42,42,42,0.16) !important;
       background:
-        linear-gradient(90deg, transparent 0 70px, rgba(217,112,112,0.38) 70px 72px, transparent 72px),
+        linear-gradient(90deg, transparent 0 var(--margin-line), rgba(217,112,112,0.38) var(--margin-line) calc(var(--margin-line) + 2px), transparent calc(var(--margin-line) + 2px)),
         repeating-linear-gradient(0deg, var(--paper) 0 32px, var(--line) 32px 33px),
         linear-gradient(180deg, #fffefb, var(--paper-edge)) !important;
       box-shadow: 0 22px 48px rgba(40,50,60,0.18), inset 0 1px 0 rgba(255,255,255,0.8);
@@ -301,7 +309,11 @@
     .hero-sheet h1 {
       color: var(--ink) !important;
       letter-spacing: 0 !important;
+      line-height: 1.25 !important;
       max-width: 42rem;
+      text-wrap: balance;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
 
     .hero-sheet p {
@@ -431,7 +443,30 @@
 
     @media (max-width: 768px) {
       .hero-sheet {
+        --margin-line: 18px;
+        padding: 28px 20px 28px calc(var(--margin-line) + 16px) !important;
         transform: none;
+      }
+    }
+
+    /* Phones: the button goes under the field so the whole example URL is readable. */
+    @media (max-width: 480px) {
+      #search-input {
+        padding-right: 1rem;
+      }
+      .hero-search-icon {
+        bottom: auto;
+        height: 3.75rem;
+      }
+      #audit-btn {
+        position: static;
+        width: 100%;
+        justify-content: center;
+        margin-top: 0.6rem;
+        padding-block: 0.85rem;
+      }
+      #suggestions {
+        top: 3.75rem;
       }
     }
 
@@ -634,7 +669,7 @@
     <!-- Search box -->
     <div class="mt-6 max-w-xl mx-auto">
       <div class="relative">
-        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+        <div class="hero-search-icon absolute inset-y-0 left-4 flex items-center pointer-events-none">
           <svg class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
           </svg>
