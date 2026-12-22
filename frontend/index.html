@@ -24,8 +24,12 @@
   <!-- Handwritten heading fonts. media="print" keeps them from blocking the first paint; app.js switches them on. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/comic-neue@5.2.7/latin-700.css" media="print" data-heading-font>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-web@1.521.0/lxgwwenkaigbscreen/result.css" media="print" data-heading-font>
-  <script src="locale-bootstrap.js?v=20261013"></script>
+  <link rel="preload" href="i18n.js" as="script">
+  <script src="locale-bootstrap.js?v=20261222"></script>
   <style>
+    /* Set by locale-bootstrap.js, cleared by i18n.js once the text is translated. */
+    html[data-i18n-wait] :is(nav, main, footer) { visibility: hidden; }
+
     /* ── Animations ─────────────────────────────────────────────── */
     .spinner { animation: spin 0.9s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }

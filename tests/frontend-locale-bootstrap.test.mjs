@@ -120,3 +120,22 @@ test('late detection does not reload an active form or change its current langua
   assert.equal(result.context.SAYORI_INITIAL_LOCALE, 'en');
   assert.equal(result.cookieJar.get('sayori_locale_auto'), 'zh-Hant');
 });
+
+test('non-English pages hold their text until i18n.js translates it, with a time limit', () => {
+  const run = (browser) => {
+    const timers = [];
+    const document = { readyState: 'loading', cookie: '', documentElement: { dataset: {}, lang: '' }, write() {} };
+    vm.runInNewContext(source, {
+      URL, AbortSignal, document, location: { href: 'https://geo.sayori.org/' }, history: { replaceState() {} },
+      navigator: { language: browser, languages: [browser] }, localStorage: { getItem: () => null, setItem() {} },
+      fetch: () => new Promise(() => {}), setTimeout: (callback, ms) => { timers.push({ callback, ms }); },
+    });
+    return { state: document.documentElement.dataset, timers };
+  };
+  assert.equal('i18nWait' in run('en-US').state, false);
+  const held = run('zh-CN');
+  assert.equal('i18nWait' in held.state, true);
+  assert.ok(held.timers[0].ms <= 2500);
+  held.timers[0].callback();
+  assert.equal('i18nWait' in held.state, false);
+});
