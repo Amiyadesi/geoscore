@@ -8,22 +8,22 @@
 
 
 /*.html
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 
 /app.js
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 
 /tools.js
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 
 /docs/docs.js
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 
 /docs/docs.css
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 
 /tailwind.css
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
 
 /index.html
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache
