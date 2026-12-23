@@ -292,7 +292,8 @@ Cloudflare 限额会变化，请以官方文档为准。可选 provider 失败�
 
 ## 许可证与上游致谢
 
-本项目使用 MIT 许可证，见 [LICENSE](./LICENSE) 和
-[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。项目基于并改进
-[`sprawf/geoscore`](https://github.com/sprawf/geoscore)。再次感谢
+本项目使用 [MIT + NO CLAUDE 许可证（MITNC-1.0）](./LICENSE)：除 Anthropic
+及其关联方和系统（包括 Claude）外，其他人按 MIT 条款使用。项目基于并改进
+[`sprawf/geoscore`](https://github.com/sprawf/geoscore)，上游的 MIT 声明保留在
+[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。再次感谢
 [LINUX DO 社区](https://linux.do/) 的开源交流与反馈。

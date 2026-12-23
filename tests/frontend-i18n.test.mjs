@@ -64,7 +64,6 @@ test('shared catalog localizes product copy and interpolates values', () => {
   const { i18n } = loadI18n({ language: 'en-US' });
   assert.equal(i18n.t('nav.tools', {}, 'zh'), '免费工具');
   assert.equal(i18n.t('app.documentTitle', {}, 'zh'), 'GeoScore — 证据优先的 SEO 与 GEO 审查');
-  assert.equal(i18n.t('semantic.loading', {}, 'zh'), 'AI 加载中…');
   assert.equal(i18n.t('progress.modules', { done: 2, total: 8 }, 'zh'), '2 / 8 项');
   assert.equal(i18n.t('progress.resumed', { count: 3 }, 'zh'), '正在复用上次中断审计的 3 项已验证结果…');
   assert.equal(i18n.t('audit.fixTasks', {}, 'en'), 'Download full repair report (.md)');
@@ -156,10 +155,9 @@ test('frontend CSP permits every declared runtime resource without inline execut
   assert.match(tailwind, /\.text-slate-900/);
   assert.match(headers, /style-src[^;\n]*https:\/\/cdn\.jsdelivr\.net/);
   assert.match(headers, /font-src[^;\n]*https:\/\/cdn\.jsdelivr\.net/);
-  assert.match(headers, /script-src[^;\n]*'wasm-unsafe-eval'/);
-  assert.match(headers, /connect-src[^;\n]*https:\/\/cdn\.jsdelivr\.net/);
+  // Scripts come from this site only, apart from the Cloudflare analytics beacon.
+  assert.doesNotMatch(headers, /wasm-unsafe-eval|script-src[^;\n]*jsdelivr|huggingface|\.hf\.co/);
   assert.match(headers, /connect-src[^;\n]*https:\/\/cloudflareinsights\.com/);
-  assert.match(headers, /connect-src[^;\n]*https:\/\/\*\.xethub\.hf\.co/);
 });
 
 test('app uses persisted UI/report language without removed homepage telemetry', () => {

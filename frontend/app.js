@@ -17,7 +17,6 @@ let currentAuditRequest = null;
 let reportLanguage = STORED_REPORT_LANGUAGE || UI_LANGUAGE;
 let reportLocale = STORED_REPORT_LOCALE || UI_LOCALE;
 let reportLanguageManuallySet = Boolean(STORED_REPORT_LANGUAGE);
-let semanticSearchController = null;
 let customApiController = null;
 let reportExportController = null;
 let evidenceMapController = null;
@@ -348,13 +347,6 @@ function tickProgress() {
     setTimeout(() => { const bar = document.getElementById('progress-bar'); if (bar) bar.classList.add('hidden'); }, 1200);
   }
 }
-// ── Semantic Search (Transformers.js v3 + WebGPU) ─────────────────────────
-semanticSearchController = window.GeoScoreSemanticSearch.create({ apiBase: API, uiText });
-// The model and its runtime are large, so fetch them only once someone goes to search.
-document.getElementById('search-input')?.addEventListener('focus', () => {
-  if (!navigator.connection?.saveData) void semanticSearchController.init();
-}, { once: true });
-
 // ── Heading fonts ──────────────────────────────────────────────────────────
 for (const sheet of document.querySelectorAll('link[data-heading-font]')) sheet.media = 'all';
 
@@ -1179,21 +1171,8 @@ if (searchInput && suggestions) {
 
 async function fetchSuggestions(q) {
   try {
-    const [kwResults, semResults] = await Promise.all([
-      fetch(`${API}/api/search?q=${encodeURIComponent(q)}`)
-        .then(r => r.ok ? r.json() : [])
-        .catch(() => []),
-      semanticSearchController.search(q),
-    ]);
-
-    if (semResults?.length) {
-      // Semantic results first; backfill with keyword extras not already present
-      const seen = new Set(semResults.map(b => b.domain || b.name));
-      const extras = (kwResults || []).filter(b => !seen.has(b.domain || b.name));
-      renderSuggestions([...semResults, ...extras].slice(0, 8));
-    } else {
-      renderSuggestions(kwResults || []);
-    }
+    const response = await fetch(`${API}/api/search?q=${encodeURIComponent(q)}`);
+    renderSuggestions(response.ok ? await response.json() : []);
   } catch { suggestions.classList.add('hidden'); }
 }
 
