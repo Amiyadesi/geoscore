@@ -475,11 +475,9 @@ geoscore/
 │   ├── monitoring.js       # Monitoring project controller
 │   ├── report-ui.js        # Normalized report adapters and Markdown output
 │   ├── report-export.js    # Download and printable export controller
-│   ├── semantic-search.js  # Opt-in WebGPU semantic search
 │   ├── site-pass.js        # Site Pass purchase and status
 │   ├── tools.js            # Standalone public tools page
 │   ├── globals.d.ts        # Shared controller globals used by checkJs
-│   ├── cdn-modules.d.ts    # Declaration for the lazily imported CDN module
 │   ├── docs/               # Bilingual public documentation
 │   ├── print.css           # Print stylesheet
 │   ├── _headers            # Cloudflare Pages HTTP headers
@@ -553,6 +551,8 @@ deployment. Optional providers fail open and never determine factual scores.
 
 ## License and attribution
 
-MIT. See [LICENSE](./LICENSE) and
-[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). This project is derived
-from [`sprawf/geoscore`](https://github.com/sprawf/geoscore).
+[MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE): MIT terms for everyone except
+Anthropic, its affiliates and its systems, including Claude. This project is
+derived from [`sprawf/geoscore`](https://github.com/sprawf/geoscore); the
+upstream MIT notice is kept in
+[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

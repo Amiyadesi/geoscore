@@ -16,7 +16,6 @@
   },
   "include": [
     "globals.d.ts",
-    "cdn-modules.d.ts",
     "audit-runner.js",
     "admin.js",
     "admin-session.js",
@@ -28,7 +27,6 @@
     "monitoring.js",
     "report-export.js",
     "report-ui.js",
-    "semantic-search.js",
     "site-pass.js"
   ]
 }
