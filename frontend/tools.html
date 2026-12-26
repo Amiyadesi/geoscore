@@ -15,9 +15,34 @@
   <link rel="stylesheet" href="tailwind.css">
   <script src="locale-bootstrap.js?v=20261013"></script>
   <style>
-    .tool-tab.active { background:#2563eb; color:#fff; box-shadow:0 1px 4px rgba(37,99,235,.3); }
-    .tool-tab:not(.active) { background:#f8fafc; color:#64748b; }
-    .tool-tab:not(.active):hover { background:#f1f5f9; color:#334155; }
+    /* Tailwind's neutral scale, tinted to the desk paper used on the audit page. */
+    :root {
+      --color-white:#fffdf8; --color-slate-50:#faf4e9; --color-slate-100:#f1eadc; --color-slate-200:#e2dace;
+      --color-slate-400:#7b7184; --color-slate-500:#665b70; --color-slate-600:#5c5266; --color-slate-700:#463d50; --color-slate-800:#37293d; --color-slate-900:#2b2435;
+      --heading:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,SimSun,serif;
+    }
+    body.bg-slate-50 { background:linear-gradient(#ffffff26 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,#ffffff26 1px,transparent 1px) 0 0/26px 26px,#a8d4e6; }
+    body > nav.bg-white { background:#fcf8f1; }
+    body > nav a, body > nav span { white-space:nowrap; }
+    .tools-head { background:none; border:0; }
+    .tools-head p { color:#40364a; }
+    h1, h2 { font-family:var(--heading); font-weight:600; }
+    .tools-head h1 { font-size:clamp(1.7rem,4.5vw,2.3rem); line-height:1.35; }
+    .tool-panel h2 { font-size:1.35rem; }
+    .tool-panel > div { position:relative; border:0; border-radius:3px 5px 2px 4px; background:#fcf8f1; box-shadow:3px 9px 22px #28323c29; }
+    .tool-panel > div::before { content:""; position:absolute; top:-.6rem; left:50%; width:6rem; height:1.3rem; transform:translateX(-50%) rotate(-2.5deg); background:#9be8d4c7; border-inline:1px dashed #37293d44; pointer-events:none; }
+    aside .text-slate-400 { color:#453c50; }
+    aside a { color:#1255a6; }
+    body > footer.bg-white { background:none; border:0; margin-top:1rem; }
+    body > footer :is(span, a, div) { color:#40364a; }
+    .tool-tab.active { background:#2b2435; color:#fff; }
+    .tool-tab:not(.active) { color:#3a3245; }
+    .tool-tab:not(.active):hover { background:#ffffff66; }
+    button.w-full.bg-blue-600 { transition:transform .12s,box-shadow .12s,background-color .15s; }
+    button.w-full.bg-blue-600:hover { transform:translateY(-1px); box-shadow:2px 4px 0 #ff94c266; }
+    button.w-full.bg-blue-600:active { transform:translateY(1px); box-shadow:none; }
+    @media (max-width:640px) { body > nav [data-i18n="tools.title"] { display:none; } }
+    @media (prefers-reduced-motion:reduce) { .tool-panel.active { animation:none; } button.w-full.bg-blue-600 { transition:none; } }
     .tool-panel { display:none; }
     .tool-panel.active { display:block; animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
@@ -56,7 +81,7 @@
   </nav>
 
   <!-- ── Hero ──────────────────────────────────────────────────────────── -->
-  <div class="bg-white border-b border-slate-200">
+  <div class="tools-head bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <h1 data-i18n="tools.title" class="text-2xl font-extrabold text-slate-900">Free SEO tools</h1>
       <p data-i18n="tools.subtitle" class="text-slate-500 mt-1 text-sm max-w-xl">Generate common SEO files and previews in your browser. No signup; form contents stay on this device unless a tool explicitly fetches a public URL.</p>
